@@ -31,6 +31,7 @@ yarn-error.log*
 # Cache
 node_modules/.cache/
 .cache/
+**/.cache/
 
 # OS
 .DS_Store
