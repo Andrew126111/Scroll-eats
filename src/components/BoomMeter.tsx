@@ -30,20 +30,11 @@ const BoomMeter: React.FC<BoomMeterProps> = ({
 
   const getScoreColor = (score: number) => {
     if (score === 0) return 'text-gray-400';
-    if (score <= 1) return 'text-boom-low';
-    if (score <= 2) return 'text-boom-medium';
+    if (score <= 1) return 'text-yellow-500';
+    if (score <= 2) return 'text-green-500';
     if (score <= 3) return 'text-orange-500';
     if (score <= 4) return 'text-red-500';
     return 'text-boom-max';
-  };
-
-  const getScoreIcon = (score: number) => {
-    if (score === 0) return <Star className="w-6 h-6" />;
-    if (score <= 1) return <Flame className="w-6 h-6" />;
-    if (score <= 2) return <Star className="w-6 h-6" />;
-    if (score <= 3) return <Flame className="w-6 h-6" />;
-    if (score <= 4) return <Zap className="w-6 h-6" />;
-    return <Bomb className="w-6 h-6" />;
   };
 
   const getScoreText = (score: number) => {

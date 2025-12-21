@@ -9,7 +9,6 @@ import BottomNavigation from './components/BottomNavigation';
 import CreateReview from './components/CreateReview';
 import SearchScreen from './components/SearchScreen';
 import ProfileScreen from './components/ProfileScreen';
-import LoadingSpinner from './components/LoadingSpinner';
 import { apiService, testGooglePlacesAPI } from './services/api';
 import { useDebounce } from './hooks/useDebounce';
 
@@ -166,7 +165,7 @@ function App() {
       lastLoadedLocation.current = null;
       loadRestaurants(currentLocation);
     }
-  }, [currentLocation?.latitude, currentLocation?.longitude]); // Remove loadRestaurants from dependencies
+  }, [currentLocation?.latitude, currentLocation?.longitude, loadRestaurants]);
 
   // Load restaurants when filters change
   useEffect(() => {
@@ -204,7 +203,7 @@ function App() {
       
       reloadWithCurrentFilters();
     }
-  }, [filters.maxDistance, filters.priceRanges, currentLocation]);
+  }, [filters.maxDistance, filters.priceRanges, currentLocation, setLoading, setError, setRestaurants, setHasMore, setCurrentIndex]);
 
   const handleLoadMore = useCallback(() => {
     // This is now effectively disabled since hasMore is not being managed for pagination
@@ -273,12 +272,30 @@ function App() {
               />
             ) : (
               <div className="h-full flex flex-col items-center justify-center text-white">
-                <img 
-                  src="https://storage.googleapis.com/agentsea-storage/images/Screenshot_2024-06-21_at_3.02.04_PM.png" 
-                  alt="ScrollEats Logo" 
-                  className="w-32 h-auto mb-6" 
-                />
-                <LoadingSpinner size="large" text="Loading restaurants..." />
+                <motion.div
+                  className="w-32 h-32 rounded-full overflow-hidden border-4 border-white/30 shadow-2xl mb-6"
+                  initial={{ rotateX: 0, y: 0, scale: 1 }}
+                  animate={{ 
+                    rotateX: [0, 360],
+                    y: [0, -40, 0, 10, 0], // up, land, bounce
+                    scale: [1, 1, 1.1, 0.95, 1]
+                  }}
+                  transition={{ 
+                    duration: 1.6, 
+                    times: [0, 0.5, 0.8, 0.9, 1],
+                    ease: [0.4, 0.8, 0.2, 1],
+                    repeat: Infinity
+                  }}
+                  style={{ perspective: 1000 }}
+                >
+                  <img 
+                    src="/logo.jpg" 
+                    alt="ScrollEats Logo" 
+                    className="w-full h-full object-cover"
+                    style={{ backfaceVisibility: 'hidden' }}
+                  />
+                </motion.div>
+                <span className="text-xl font-semibold">Loading restaurants...</span>
               </div>
             )}
           </div>
@@ -398,29 +415,40 @@ function App() {
           animate={{ y: 0 }}
           transition={{ duration: 2}}
         >
-          <div className="flex items-center space-x-2">
-            <MapPin className="w-5 h-5 text-white" />
+          <div className="flex items-center space-x-3">
+            {/* Circular Logo */}
+            <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/30 shadow-lg">
+              <img 
+                src="/logo.jpg" 
+                alt="ScrollEats Logo" 
+                className="w-full h-full object-cover"
+              />
+            </div>
+            
             <div className="flex items-center space-x-2">
-              <span className="text-white text-sm font-medium">
-                {locationStatus === 'loading' ? 'Getting location...' : 
-                 locationStatus === 'success' ? 'Nearby' : 
-                 locationStatus === 'manual' ? 'Custom location' :
-                 'Set location'}
-              </span>
-              {locationStatus === 'success' && currentLocation && (
+              <MapPin className="w-5 h-5 text-white" />
+              <div className="flex items-center space-x-2">
+                <span className="text-white text-sm font-medium">
+                  {locationStatus === 'loading' ? 'Getting location...' : 
+                   locationStatus === 'success' ? 'Nearby' : 
+                   locationStatus === 'manual' ? 'Custom location' :
+                   'Set location'}
+                </span>
+                {locationStatus === 'success' && currentLocation && (
+                  <button
+                    onClick={refreshLocation}
+                    className="text-orange-200 hover:text-white text-xs underline"
+                  >
+                    Refresh
+                  </button>
+                )}
                 <button
-                  onClick={refreshLocation}
+                  onClick={() => setShowLocationInput(true)}
                   className="text-orange-200 hover:text-white text-xs underline"
                 >
-                  Refresh
+                  Change location
                 </button>
-              )}
-              <button
-                onClick={() => setShowLocationInput(true)}
-                className="text-orange-200 hover:text-white text-xs underline"
-              >
-                Change location
-              </button>
+              </div>
             </div>
           </div>
           
