@@ -3,7 +3,7 @@ import { Restaurant, GooglePlacesResponse, YelpResponse, AIRecommendationRequest
 
 // API Configuration
 const API_CONFIG = {
-  GOOGLE_PLACES_API_KEY: 'AIzaSyBTVjUUH3_41kpP83RczmHl2OdlVYNDyCA',
+  GOOGLE_PLACES_API_KEY: process.env.REACT_APP_GOOGLE_PLACES_API_KEY || '',
   YELP_API_KEY: process.env.REACT_APP_YELP_API_KEY,
   AI_API_ENDPOINT: process.env.REACT_APP_AI_API_ENDPOINT,
   FIREBASE_CONFIG: {
